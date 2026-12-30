@@ -96,7 +96,7 @@ body.dark .amount-row input,body.dark .field>input{background:#121a15;box-shadow
 body.dark .mic-btn{background:linear-gradient(145deg,#263229,#1a241d)}
 
 
-.sync-btn{height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--green);font-size:11px;font-weight:900;padding:0 10px;box-shadow:0 5px 14px rgba(30,67,47,.08);white-space:nowrap}.sync-btn:disabled{opacity:.55}
+.sync-row{display:flex;align-items:center;gap:10px;margin:0 2px 12px}.sync-btn{min-height:44px;flex:0 0 auto;border:0;border-radius:14px;background:linear-gradient(135deg,#2e9258,#237b4a);color:#fff;font-size:12px;font-weight:900;padding:0 16px;box-shadow:0 8px 18px rgba(35,123,74,.20);white-space:nowrap}.sync-btn:disabled{opacity:.65}.sync-hint{font-size:10px;color:var(--muted)}.status-note{display:block;text-align:center;font-size:11px;color:var(--green);background:var(--greenSoft);border-radius:12px;padding:10px;margin:0 2px 12px;line-height:1.8}.status-note[hidden]{display:none}body.dark .sync-btn{background:linear-gradient(135deg,#36895a,#286d47)}
 </style>
 
 </head>
@@ -108,8 +108,10 @@ body.dark .mic-btn{background:linear-gradient(145deg,#263229,#1a241d)}
     <div class="brand-mark" aria-hidden="true"><i></i><b></b><em></em><span></span></div>
     <h1>چرتکه</h1>
   </div>
-  <div class="header-actions"><button id="syncNowBtn" class="sync-btn" type="button" title="ذخیره پشتیبان ابری">☁ همگام‌سازی</button><button id="openAddBtn" class="quick-head-btn" type="button">＋ ثبت سریع</button><button id="themeBtn" class="theme-btn" type="button" aria-label="تغییر حالت نمایش">☾</button></div>
+  <div class="header-actions"><button id="openAddBtn" class="quick-head-btn" type="button">＋ ثبت سریع</button><button id="themeBtn" class="theme-btn" type="button" aria-label="تغییر حالت نمایش">☾</button></div>
 </div></header>
+<div class="sync-row"><button id="syncNowBtn" class="sync-btn" type="button" title="ذخیره پشتیبان ابری">☁ همگام‌سازی با فضای ابری</button><span class="sync-hint">ذخیره روی گوشی خودکار است</span></div>
+<p class="status-note" id="statusNote" role="status" aria-live="polite" hidden></p>
 
 <section class="total-card">
   <div class="abacus-art"><i class="rod r1"></i><i class="rod r2"></i><i class="rod r3"></i><i class="bead b1"></i><i class="bead b2"></i><i class="bead b3"></i><i class="bead b4"></i><i class="bead b5"></i></div>
@@ -130,7 +132,7 @@ body.dark .mic-btn{background:linear-gradient(145deg,#263229,#1a241d)}
 </section>
 
 <section class="entries-section" id="entriesSection"><div class="section-head"><h2 class="section-title">تراکنش‌های اخیر</h2><button id="resetBtn" class="reset-btn" type="button">پاک کردن همه</button></div><ul class="entries-list" id="entriesList"></ul><p class="empty-state" id="emptyState">هنوز تراکنشی ثبت نشده؛ همین بالا شروع کن.</p></section>
-<p class="status-note" id="statusNote" hidden></p>
+
 </div>
 
 <div class="add-modal" id="addModal" hidden><button id="closeAddBtn" type="button" aria-label="بستن">×</button></div>
@@ -253,7 +255,7 @@ body.dark .mic-btn{background:linear-gradient(145deg,#263229,#1a241d)}
     var sr=await supabase.auth.getSession();if(sr.error)throw sr.error;var user=sr.data&&sr.data.session&&sr.data.session.user;if(!user){var ar=await supabase.auth.signInAnonymously();if(ar.error)throw ar.error;user=ar.data&&ar.data.user;}
     if(!user)throw new Error('anonymous session unavailable');currentUser=user;cloudReady=true;var ok=await syncCloudNow();showStatus(ok?'همگام‌سازی ابری آماده است.':'اطلاعات روی گوشی محفوظ است؛ همگام‌سازی بعداً تکرار می‌شود.');
     }catch(err){cloudReady=false;console.warn('Anonymous sync unavailable',err);showStatus('برنامه بدون حساب فعال است؛ اطلاعات روی گوشی ذخیره می‌شود.');}finally{cloudBooting=false;if(syncNowBtn)syncNowBtn.disabled=false;}}
-  if(syncNowBtn)syncNowBtn.addEventListener('click',async function(){if(!navigator.onLine){showStatus('آفلاین هستی؛ اطلاعات روی گوشی محفوظ است.');return;}if(!currentUser||!cloudReady)await initializeCloudSync();else{syncNowBtn.disabled=true;var ok=await syncCloudNow();syncNowBtn.disabled=false;showStatus(ok?'همگام‌سازی انجام شد.':'همگام‌سازی ناموفق بود؛ داده‌های گوشی محفوظ‌اند.');}});
+  if(syncNowBtn)syncNowBtn.addEventListener('click',async function(ev){ev.preventDefault();ev.stopPropagation();if(syncInProgress||cloudBooting){showStatus('همگام‌سازی در حال انجام است؛ کمی صبر کن.');return;}syncNowBtn.disabled=true;syncNowBtn.textContent='در حال همگام‌سازی…';showStatus('در حال اتصال امن و بررسی اطلاعات…');try{if(!navigator.onLine){showStatus('اینترنت در دسترس نیست؛ اطلاعات روی گوشی محفوظ است.');return;}if(!currentUser||!cloudReady){await initializeCloudSync();if(!cloudReady){showStatus('اتصال ابری برقرار نشد؛ اطلاعات روی گوشی محفوظ است.');return;}if(cloudReady){showStatus('همگام‌سازی ابری انجام شد.');return;}}var ok=await syncCloudNow();showStatus(ok?'همگام‌سازی با موفقیت انجام شد.':'همگام‌سازی ناموفق بود؛ اطلاعات گوشی محفوظ‌اند.');}catch(err){console.warn('Manual cloud sync failed',err);showStatus('خطا در همگام‌سازی؛ اطلاعات گوشی محفوظ‌اند.');}finally{syncNowBtn.disabled=false;syncNowBtn.textContent='☁ همگام‌سازی با فضای ابری';}});
   window.addEventListener('online',function(){if(currentUser&&cloudReady)scheduleCloudSync();else initializeCloudSync();});
 
   function personsWithEntries(){
