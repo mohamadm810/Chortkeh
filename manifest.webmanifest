@@ -1,0 +1,14 @@
+{
+  "name": "چرتکه",
+  "short_name": "چرتکه",
+  "description": "دفتر ثبت بدهی و تراکنش‌ها با ذخیره‌سازی محلی و همگام‌سازی اختیاری",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EAF1E4",
+  "theme_color": "#EAF1E4",
+  "orientation": "portrait",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": []
+}
