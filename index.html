@@ -1222,8 +1222,8 @@ body.dark .theme-btn .sun{opacity:0;transform:rotate(140deg) scale(.2)}
   var cloudBtn = document.createElement('button');
   cloudBtn.type = 'button';
   cloudBtn.textContent = '☁ پشتیبان آنلاین';
-  cloudBtn.style.cssText = 'display:block;margin:10px auto;padding:10px 18px;border:1px solid #269c75;border-radius:12px;background:#d9f3e7;color:#124c39;font:inherit;cursor:pointer';
-  document.querySelector('header').insertAdjacentElement('afterend', cloudBtn);
+  cloudBtn.style.cssText = 'display:inline-block;margin:3px 4px;padding:4px 9px;border:1px solid #269c75;border-radius:8px;background:#d9f3e7;color:#124c39;font:inherit;font-size:12px;line-height:1.5;cursor:pointer';
+  var cloudActions=document.createElement('div'); cloudActions.style.cssText='display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;margin:3px 0'; document.querySelector('header').insertAdjacentElement('afterend',cloudActions); cloudActions.appendChild(cloudBtn);
   async function cloudConnect(){
     if(!window.supabase){
       await new Promise(function(resolve,reject){
@@ -1270,7 +1270,7 @@ body.dark .theme-btn .sun{opacity:0;transform:rotate(140deg) scale(.2)}
 
   var restoreCloudBtn=document.createElement('button');
   restoreCloudBtn.type='button'; restoreCloudBtn.textContent='بازیابی آنلاین';
-  restoreCloudBtn.style.cssText='display:block;margin:6px auto;padding:7px 14px;border:1px solid #269c75;border-radius:10px;font:inherit;cursor:pointer';
+  restoreCloudBtn.style.cssText='display:inline-block;margin:3px 4px;padding:4px 9px;border:1px solid #269c75;border-radius:8px;font:inherit;font-size:12px;line-height:1.5;cursor:pointer';
   cloudBtn.insertAdjacentElement('afterend',restoreCloudBtn);
   restoreCloudBtn.addEventListener('click',async function(){
     if(cloudBusy) return;
